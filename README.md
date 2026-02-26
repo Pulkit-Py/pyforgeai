@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-0.1.0-green?style=for-the-badge" alt="version">
-  <img src="https://img.shields.io/github/license/Pulkit-Py/pyforgeai?style=for-the-badge" alt="license">
+  <img src="https://img.shields.io/badge/Version-0.1.1-green?style=for-the-badge" alt="version">
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="license">
   <img src="https://img.shields.io/github/stars/Pulkit-Py/pyforgeai?style=for-the-badge" alt="stars">
   <img src="https://img.shields.io/github/issues/Pulkit-Py/pyforgeai?color=red&style=for-the-badge" alt="issues">
   <img src="https://img.shields.io/github/forks/Pulkit-Py/pyforgeai?color=teal&style=for-the-badge" alt="forks">
@@ -106,12 +106,16 @@ forgeai/
 
 ### 2) Install package
 ```bash
-pip install -e .
+pip install pyforgeai
 ```
 
-Install from PyPI:
+The package installs as `pyforgeai` and imports as `forgeai`.
+
+To work on the source instead:
 ```bash
-pip install pyforgeai
+git clone https://github.com/Pulkit-Py/pyforgeai.git
+cd pyforgeai
+pip install -e .
 ```
 
 ### 3) Install provider extras (optional)
@@ -129,6 +133,30 @@ pip install -e .[dev,all]
 ```
 
 ## Quick Start
+
+With [Ollama](https://ollama.com) running and `qwen3:4b` pulled, install `pyforgeai[ollama]` and run:
+
+```python
+import asyncio
+
+from forgeai import Agent, Engine, ShortTermMemory, create_provider, get_logger
+
+
+async def main() -> None:
+    agent = Agent(
+        name="Helper",
+        role="Python developer",
+        goal="Answer Python questions clearly",
+        tools=[],
+        memory=ShortTermMemory(max_entries=10),
+        provider=create_provider("ollama", model="qwen3:4b"),
+    )
+    engine = Engine(max_iterations=2, max_retries=1, logger=get_logger("demo"))
+    print(await engine.run(agent, initial_input="Explain asyncio in two sentences."))
+
+
+asyncio.run(main())
+```
 
 ### Run local example
 `example_usage.py` uses provider factory + environment config.
@@ -156,7 +184,7 @@ Supported env vars:
 - `DEEPSEEK_API_KEY`
 - `XAI_API_KEY`
 
-Example:
+Example (Windows; on Linux and macOS use `export` instead of `set`):
 ```bash
 set FORGEAI_DEFAULT_PROVIDER=ollama
 set FORGEAI_DEFAULT_MODEL=qwen3:4b
