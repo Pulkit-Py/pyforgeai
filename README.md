@@ -1,3 +1,5 @@
+![pyforgeai: build AI agents in Python with tools, memory and six model providers](https://raw.githubusercontent.com/Pulkit-Py/pyforgeai/main/docs/social-preview.png)
+
 <!-- Header -->
 <p align="center">
   <h1 align="center">PYFORGEAI</h1>
