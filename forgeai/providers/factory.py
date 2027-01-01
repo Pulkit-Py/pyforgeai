@@ -7,6 +7,7 @@ from typing import Any
 
 from forgeai.providers.anthropic_provider import AnthropicProvider
 from forgeai.providers.base import BaseProvider
+from forgeai.providers.chat_providers import CheaperInferenceProvider, FreeAIProvider
 from forgeai.providers.deepseek_provider import DeepSeekProvider
 from forgeai.providers.gemini_provider import GeminiProvider
 from forgeai.providers.grok_provider import GrokProvider
@@ -27,6 +28,10 @@ def create_provider(name: str, **kwargs: Any) -> BaseProvider:
         return _construct(GeminiProvider, **kwargs)
     if normalized == "deepseek":
         return _construct(DeepSeekProvider, **kwargs)
+    if normalized == "cheaper-inference":
+        return _construct(CheaperInferenceProvider, **kwargs)
+    if normalized == "freeai":
+        return _construct(FreeAIProvider, **kwargs)
     if normalized in {"grok", "xai"}:
         return _construct(GrokProvider, **kwargs)
     raise ValueError(f"Unsupported provider: {name}")
