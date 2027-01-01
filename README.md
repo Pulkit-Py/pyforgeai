@@ -88,6 +88,7 @@ forgeai/
 ├── providers/
 │   ├── base.py
 │   ├── factory.py
+│   ├── chat_providers.py
 │   ├── openai_provider.py
 │   ├── ollama_provider.py
 │   ├── anthropic_provider.py
@@ -124,6 +125,7 @@ pip install -e .
 ```bash
 pip install -e .[ollama]
 pip install -e .[openai]
+pip install -e .[chat]
 pip install -e .[anthropic]
 pip install -e .[gemini]
 pip install -e .[api]
@@ -211,12 +213,43 @@ Supported names:
 - `gemini`
 - `deepseek`
 - `grok` (or `xai`)
+- `cheaper-inference`
+- `freeai`
 
 All providers implement:
 ```python
 class BaseProvider:
     async def generate(self, prompt: str) -> str: ...
 ```
+
+### Chat Completions
+
+Install `pyforgeai[chat]` and pass one of these providers to your agent.
+Construction makes no request. The examples pass keys explicitly so selecting
+a provider by name alone cannot use the server's credentials.
+
+```python
+import os
+
+from forgeai import create_provider
+
+paid = create_provider(
+    "cheaper-inference", cheaper_inference_api_key=os.getenv("CHEAPER_INFERENCE_API_KEY")
+)
+free = create_provider("freeai", freeai_api_key=os.getenv("FREEAI_API_KEY"))
+```
+
+[Cheaper Inference](https://www.cheaperinference.com/api-reference) defaults to
+`gpt-4.1-mini` and requests model lock. Calls can incur charges. [FreeAI](https://www.freeai.com/docs)
+defaults to `auto/chat:free` and can choose a different model on each call.
+Pass `model=` to select another supported chat model. Prompts can include agent
+memory and tool results. Some [FreeAI providers](https://www.freeai.com/privacy)
+may train on prompts. Keep sensitive information out of requests.
+
+These two adapters use fixed URLs and ignore generic `api_key` values. Without
+the matching key argument or HTTPX, they return local fallback JSON. This
+includes the FastAPI example, which only forwards the provider and model.
+`retries` applies to connection setup only.
 
 ## FastAPI Integration
 A ready example exists at `examples/fastapi_app.py`.
